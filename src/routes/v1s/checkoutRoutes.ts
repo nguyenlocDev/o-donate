@@ -11,4 +11,13 @@ router.post(
   checkoutControllers.qrCode
 );
 
+// get payment list
+
+// get transactions list
+
+// update status transactions
+
+// update coins token transactions
+
+// cancel transactions after 10 minutes
 export default router;

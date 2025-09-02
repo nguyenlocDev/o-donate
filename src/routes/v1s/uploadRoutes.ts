@@ -18,4 +18,12 @@ router.post(
   uploadControllers.updateAvatar
 );
 
+// upload models 3d files
+
+// upload gif donate
+
+// remove git donate files
+
+// remove models 3d files
+
 export default router;

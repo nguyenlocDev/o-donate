@@ -30,6 +30,27 @@ router.post(
   userControllers.donationProfiles
 );
 
+// folower and unfollow
+router.post(
+  "/follow",
+  authMiddlewares.checkAuthurization,
+  userControllers.followUsers
+);
+
+// get list follower
+router.get(
+  "/followers",
+  authMiddlewares.checkAuthurization,
+  userControllers.getFollowers
+);
+
+// get list following
+router.get(
+  "/following",
+  authMiddlewares.checkAuthurization,
+  userControllers.getFollowing
+);
+
 // add categories to profile
 
 // remove categories from profile
