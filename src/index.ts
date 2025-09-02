@@ -26,13 +26,23 @@ app.use(compression());
 const PORT = process.env.PORT || 3000;
 
 //routes
-import userRoutes from "./routes/v1s/userRoutes";
+import authRoutes from "./routes/v1s/authRoutes";
 import uploadRoutes from "./routes/v1s/uploadRoutes";
-import testApi from "./routes/v1s/testApi";
+import userRoutes from "./routes/v1s/userRoutes";
+import checkoutRoutes from "./routes/v1s/checkoutRoutes";
 import { initRedis } from "./configs/redisClient";
-app.use("/api", userRoutes);
-app.use("/api", testApi);
-app.use("/api", uploadRoutes);
+import http from "http";
+import { initSocket } from "./routes/sockets/index";
+const server = http.createServer(app);
+
+app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/checkout", checkoutRoutes);
+//socket.io
+
+const io = initSocket(server);
+
 //start-server
 
 //error handler 404
@@ -51,11 +61,7 @@ app.use(errorHandlingMiddleware);
     console.error("\x1b[32mRedis conection failed:", error);
     process.exit(1); // Dừng ứng dụng nếu không kết nối được Redis
   }
-  const server = app.listen(PORT, () =>
+  server.listen(PORT, () =>
     console.log("Server is running on " + process.env.HOST + ":" + PORT)
   );
-  // Initialize WebSocket server
-  const { initWs } = await import("./routes/v1s/wsRoutes");
-  initWs(server);
-  console.log("WebSocket server initialized on /ws/donate");
 })();

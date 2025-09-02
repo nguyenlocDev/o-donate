@@ -1,29 +1,64 @@
 import express from "express";
-
-import { userControllers } from "../../controllers/userControllers";
+import { authMiddlewares } from "../../middlewares/authMiddlewares";
+import userControllers from "../../controllers/userControllers";
 import { userMiddlewares } from "../../middlewares/userMiddlewares";
 
 const router = express.Router();
 
-router.post(
-  "/register",
-  userMiddlewares.validateUserRegistration,
-  userControllers.registerUser
-);
-router.get("/logout", userControllers.logoutUser);
-router.post(
-  "/login",
-  userMiddlewares.validateUserLogin,
-  userControllers.loginUser
+router.get(
+  "/profile",
+  authMiddlewares.checkAuthurization,
+  userControllers.getProfile
 );
 router.post(
-  "/forgot-password",
-  userMiddlewares.validateForgotPassword,
-  userControllers.forgotPassword
+  "/update-profile",
+  authMiddlewares.checkAuthurization,
+  userMiddlewares.profileValidator,
+  userControllers.updateProfile
 );
-router.post("/send-otp", userControllers.sendOtp);
-router.post("/send-otp-forgot", userControllers.sendOtpForgotPassword);
-router.post("/verify-otp", userControllers.verificateOtp);
-router.post("/resend-otp", userControllers.resendOtp);
+
+router.post(
+  "/change-password",
+  authMiddlewares.checkAuthurization,
+  userMiddlewares.changePasswordValidator,
+  userControllers.changePassword
+);
+
+router.post(
+  "/donation-profiles",
+  authMiddlewares.checkAuthurization,
+  userControllers.donationProfiles
+);
+
+// folower and unfollow
+router.post(
+  "/follow",
+  authMiddlewares.checkAuthurization,
+  userControllers.followUsers
+);
+
+// get list follower
+router.get(
+  "/followers",
+  authMiddlewares.checkAuthurization,
+  userControllers.getFollowers
+);
+
+// get list following
+router.get(
+  "/following",
+  authMiddlewares.checkAuthurization,
+  userControllers.getFollowing
+);
+
+// add categories to profile
+
+// remove categories from profile
+
+// add donation_goals
+
+// update donation_goals
+
+// remove donation_goals
 
 export default router;

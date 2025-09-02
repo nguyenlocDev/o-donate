@@ -32,16 +32,15 @@ CREATE TABLE donation_profiles (
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     display_name VARCHAR(100) NOT NULL,
     description TEXT,
+    donation_url: VARCHAR(200) UNIQUE NOT NULL,
     cover_image_url VARCHAR(500),
     donation_enabled BOOLEAN DEFAULT TRUE,
-    minimum_donation DECIMAL(10,2) DEFAULT 1000.00,
+    minimum_donation DECIMAL(10,2) DEFAULT 8000.00,
     maximum_donation DECIMAL(15,2) DEFAULT 10000000.00,
     donation_message_settings JSONB, -- {allow_message, require_message, max_length}
     donation_sound_enabled BOOLEAN DEFAULT TRUE,
     donation_sound_url VARCHAR(500),
     auto_thank_message TEXT,
-    bank_info JSONB, -- Thông tin ngân hàng để rút tiền
-    payment_qr_codes JSONB, -- {momo_qr, banking_qr, zalopay_qr}
     
     -- Thông tin streaming/content
     content_type VARCHAR(50), -- gaming, music, art, education, lifestyle, etc.
@@ -177,6 +176,17 @@ CREATE TABLE wallet_transactions (
     status VARCHAR(20) DEFAULT 'completed' CHECK (status IN ('pending', 'completed', 'failed')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 9. Bảng bank_info (Thống tin ngân hàng) users
+CREATE TABLE BANK_INFO (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    bank_name VARCHAR(100) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    account_name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 
 -- 9. Bảng withdrawal_requests (Yêu cầu rút tiền)
 CREATE TABLE withdrawal_requests (
@@ -341,3 +351,22 @@ INSERT INTO system_settings (key, value, description, data_type) VALUES
 ('withdrawal_fee_percentage', '0.02', 'Phí rút tiền (%)', 'number'),
 ('min_withdrawal_amount', '50000', 'Số tiền rút tối thiểu (VND)', 'number'),
 ('max_withdrawal_amount', '50000000', 'Số tiền rút tối đa (VND)', 'number');
+
+
+
+
+-- ================================
+-- Tạo function cập nhật updated_at
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+   NEW.updated_at = NOW(); -- cập nhật thời gian hiện tại
+   RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+-- Tạo trigger gắn vào bảng (ví dụ: users)
+CREATE TRIGGER update_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at_column();
